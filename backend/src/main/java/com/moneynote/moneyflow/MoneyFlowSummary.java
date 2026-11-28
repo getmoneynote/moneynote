@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * 账单统计结果（与列表同一套过滤条件，忽略 type）。
+ * 账单统计结果（与列表同一套过滤条件，含 type）。
  *
  * <p>金额均以用户「本位币」的最小货币单位（Long）计量，由前端用
  * currencySymbol/currencyDecimalPlaces 换算展示，无需二次换算；与账本币种无关。

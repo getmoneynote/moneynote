@@ -181,7 +181,7 @@ public class MoneyFlowService {
     }
 
     /**
-     * 与列表同一套条件（忽略 type），分别汇总支出/收入，结余由后端计算。
+     * 与列表同一套条件（包含 type），分别汇总支出/收入，结余由后端计算。
      * 金额统一换算到用户「本位币」，与账本币种无关（每条流水按自身原币换成本位币后累加）。
      */
     @Transactional(readOnly = true)
@@ -199,6 +199,12 @@ public class MoneyFlowService {
                 ? resolveAmountFilterCurrency(form)
                 : null;
         Specification<MoneyFlow> spec = buildSpec(form, userId, amountFilterCurrency);
+        // 类型与列表同口径：选了支出/收入/转账后统计只覆盖该类型，未选则两类都算。
+        // 与 query() 叠加 type 的方式一致；下方两类分组求和都会带上这个条件，
+        // 因此筛选支出时收入组为空、统计自然归零。
+        if (form.getType() != null) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("type"), form.getType()));
+        }
 
         // 使用分组求和替代全量 findAll，避免大数据量下 OOM
         // 先在数据库层按 currency_id 分组求和（只返回 currency_id + amount_sum），

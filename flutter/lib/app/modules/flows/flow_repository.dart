@@ -2,7 +2,7 @@ import '/app/network/http.dart';
 
 /// 账单接口封装，对齐后端 MoneyFlowController：
 /// - 列表 GET /money-flows?page=&size=&sort= + 过滤条件 → 分页 PageResponse
-/// - 统计 GET /money-flows/statistics（同一套过滤条件，忽略 type）→ 支出/收入/结余
+/// - 统计 GET /money-flows/statistics（同一套过滤条件，含 type）→ 支出/收入/结余
 /// - 新增 POST /money-flows、更新 PATCH /money-flows/{id}、删除 DELETE /money-flows/{id}
 ///
 /// 注意：后端没有 GET /money-flows/{id}（没有单条查询），详情页直接用列表行数据；

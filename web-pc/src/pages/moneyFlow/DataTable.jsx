@@ -22,7 +22,7 @@ import {
   theme,
 } from 'antd';
 import dayjs from 'dayjs';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { accountApi } from '@/api/account';
 import { bookApi } from '@/api/book';
@@ -181,11 +181,17 @@ export default () => {
     [hasType, watchedType, watchedBook],
   );
 
-  // 统计条与列表同条件（后端忽略类型），condition 变化时自动刷新
-  const { data: summary, refresh: refreshSummary } = useRequest(
-    () => moneyFlowApi.statistics(query),
-    { refreshDeps: [query] },
+  // 统计条与列表同条件。显式把 query 作为参数传给 run，避免 refresh() 复用上一次
+  // 调用时的参数；搜索/重置改了 query 后必定按最新条件重新请求。
+  const { data: summary, run: runSummary } = useRequest(
+    (params) => moneyFlowApi.statistics(params),
+    { manual: true },
   );
+  const refreshSummary = () => runSummary(query);
+
+  useEffect(() => {
+    runSummary(query);
+  }, [query, runSummary]);
 
   const bookOptions = (bookPage?.content || []).map((item) => ({
     label: item.name,

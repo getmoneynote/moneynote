@@ -9,7 +9,7 @@ import lombok.Setter;
  * 账单查询表单，所有字段均为可选，组合成 AND 关系的过滤条件。
  *
  * <p>本表单同时供列表（list）与统计（statistics）两个端点复用；
- * 统计会忽略 {@link #type}（永远按支出/收入两类汇总），其余条件与列表完全一致。
+ * 统计也遵循 {@link #type}（选中类型时只统计该类型），其余条件与列表完全一致。
  */
 @Getter @Setter
 public class MoneyFlowQueryForm {
@@ -21,7 +21,7 @@ public class MoneyFlowQueryForm {
 
     /**
      * 流水类型：1=支出 2=收入 3=转账 4=余额调整。
-     * 列表过滤用；statistics 忽略本字段。
+     * 列表与统计共用：统计选中类型时只汇总该类型。
      */
     private Integer type;
 

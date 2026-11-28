@@ -42,7 +42,7 @@ public class MoneyFlowController {
         return new PageResponse<>(moneyFlowService.query(form, page));
     }
 
-    /** 与列表同一套过滤条件（忽略 type），返回总支出/总收入/结余。 */
+    /** 与列表同一套过滤条件（含 type），返回总支出/总收入/结余。 */
     @GetMapping("/statistics")
     public SimpleResponse statistics(MoneyFlowQueryForm form) {
         return new DataResponse<>(moneyFlowService.statistics(form));
