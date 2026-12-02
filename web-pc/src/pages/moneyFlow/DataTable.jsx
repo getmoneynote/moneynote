@@ -217,13 +217,14 @@ export default () => {
 
   const handleSearch = () => {
     setQuery(buildQuery(form.getFieldsValue(true)));
-    actionRef.current?.reload();
+    // 搜索条件变化后结果集可能变少，必须回到第 1 页，否则停在第 2 页会拿到空列表
+    actionRef.current?.reload(true);
   };
 
   const handleReset = () => {
     form.resetFields();
     setQuery({ include: true });
-    actionRef.current?.reload();
+    actionRef.current?.reload(true);
   };
 
   const handleTypeChange = () => {

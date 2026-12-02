@@ -21,12 +21,12 @@ export default function AdjustForm({ modal, onFinish }) {
   // currentRow 为 null 是弹窗未打开的正常态，此时精度不参与任何换算。
   const decimalPlaces = currentRow?.currencyDecimalPlaces;
 
-  // 打开时重置并填默认值：时间=现在、计入统计=true；目标余额留空待用户填写（必填）
+  // 打开时重置并填默认值：时间=当前分钟、计入统计=true；目标余额留空待用户填写（必填）
   useEffect(() => {
     if (!open) return;
     form.resetFields();
     form.setFieldsValue({
-      createTime: dayjs(),
+      createTime: dayjs().startOf('minute'),
       include: true,
     });
   }, [open, currentRow, form]);
@@ -68,7 +68,11 @@ export default function AdjustForm({ modal, onFinish }) {
         label={t('account.adjust.fields.createTime')}
         rules={[{ required: true }]}
       >
-        <DatePicker showTime style={{ width: '100%' }} />
+        <DatePicker
+          showTime={{ format: 'HH:mm' }}
+          format="YYYY-MM-DD HH:mm"
+          style={{ width: '100%' }}
+        />
       </Form.Item>
 
       <Form.Item name="title" label={t('account.adjust.fields.title')}>
