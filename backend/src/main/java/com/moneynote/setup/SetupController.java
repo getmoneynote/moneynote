@@ -64,8 +64,15 @@ public class SetupController {
     public ResponseEntity<?> testConnection(@RequestBody DbConfig config) {
         try {
             Class.forName(config.getDbType().getDriverClassName());
-        } catch (ClassNotFoundException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", "驱动未加载: " + e.getMessage()));
+        } catch (ClassNotFoundException | LinkageError e) {
+            // 前端只读 success / message，这里必须两个都带上，
+            // 否则用户只会看到兜底的"连接失败"，看不到真正原因（驱动未打包）
+            String msg = "驱动未加载: " + config.getDbType().getDriverClassName();
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", msg,
+                    "error", msg
+            ));
         }
 
         try (Connection conn = DriverManager.getConnection(
@@ -110,7 +117,9 @@ public class SetupController {
 
     @GetMapping("/db-types")
     public ResponseEntity<?> supportedDbTypes() {
+        // 只返回驱动确实在 classpath 上的类型：避免用户选了 PG 却因缺驱动报错
         return ResponseEntity.ok(Arrays.stream(DbType.values())
+                .filter(DbType::isDriverAvailable)
                 .map(t -> Map.of(
                         "code", t.name(),
                         "label", t.getLabel(),

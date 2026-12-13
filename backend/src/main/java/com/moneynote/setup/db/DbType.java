@@ -66,6 +66,19 @@ public enum DbType {
         this.needsCred = needsCred;
     }
 
+    /**
+     * 驱动是否真实存在于当前 classpath。
+     * 安装向导 /setup/db-types 只暴露可用的数据库类型，避免出现"能选却连不上"的伪支持。
+     */
+    public boolean isDriverAvailable() {
+        try {
+            Class.forName(driverClassName);
+            return true;
+        } catch (ClassNotFoundException | LinkageError e) {
+            return false;
+        }
+    }
+
     public String buildJdbcUrl(String host, int port, String dbName) {
         if (this == H2) {
             // H2 文件模式:host/port 无意义,dbName 即数据文件名(位于 ./data 目录下)

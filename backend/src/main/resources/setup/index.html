@@ -462,6 +462,12 @@
         opt.textContent = t.label;
         dbTypeEl.appendChild(opt);
       });
+      // 后端已按驱动可用性过滤，理论上至少剩 H2；为空说明安装包不完整
+      if (!DB_TYPES.length) {
+        setStatus('error', '未发现任何可用的数据库驱动，请检查安装包是否完整');
+        saveBtn.disabled = true;
+        return;
+      }
       // 默认选中内嵌库(H2):零配置,开箱即用
       const embedded = DB_TYPES.find(t => !t.needsHost);
       if (embedded) dbTypeEl.value = embedded.code;
@@ -474,6 +480,7 @@
 
     // 根据所选数据库类型显示/隐藏"主机端口"和"凭证"两组字段
     function applyType(t) {
+      if (!t) return;
       hostRow.style.display = t.needsHost ? '' : 'none';
       credSection.style.display = t.needsCred ? '' : 'none';
       dbNameLabel.textContent = t.needsHost ? '数据库名 / SID / Service Name' : '数据库名(数据文件名)';
@@ -545,7 +552,8 @@
           setStatus('success', data.message || '连接成功');
           saveBtn.disabled = false;
         } else {
-          setStatus('error', data.message || '连接失败');
+          // 兼容后端只返回 error 的情况，避免原因被吞成一句"连接失败"
+          setStatus('error', data.message || data.error || '连接失败');
         }
       } catch (e) {
         setStatus('error', '请求失败: ' + e.message);
